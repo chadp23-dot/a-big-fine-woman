@@ -267,6 +267,7 @@
       <div class="cta-row hero-cta">
         <a class="btn" href="#book">Request a Massage</a>
         <a class="btn ghost" href="#sessions">Pick Your Reset</a>
+        <button class="btn shake-btn" id="shakeBtn" type="button">Shake Your Phone</button><p class="shake-note" id="shakeNote">Tap the button, hit Allow, then shake.</p>
       </div>
       <div class="static-bar">In-home massage · Brooklyn and surrounding areas · I bring the table</div>
     </div>
@@ -625,5 +626,31 @@ function sendBackupCopy(site, fields){
 #capBack:checked ~ .cap-stage .audit-enlarge.back{opacity:1;pointer-events:auto}
 #capBack:checked ~ .cap-stage .audit-enlarge.front{opacity:0;pointer-events:none}
 </style>
+<style>
+.shake-btn,.shake-note{display:none}
+@media(max-width:640px){.shake-btn{display:inline-flex;background:var(--sun);color:var(--esp);border:3px solid var(--esp);cursor:pointer;font:inherit;font-weight:900}.shake-note{display:block;width:100%;text-align:center;color:var(--cream);font-weight:700;margin:4px 0 0}}
+#shakeBox{display:none;position:fixed;inset:0;z-index:2000;background:rgba(44,29,23,.88);align-items:center;justify-content:center;padding:20px;box-sizing:border-box;text-align:center}
+#shakeBox.open{display:flex}
+.shake-card{background:var(--cream);color:var(--esp);border:6px solid var(--verm);border-radius:24px;max-width:420px;width:100%;padding:34px 24px;box-sizing:border-box;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.shake-card .k{color:var(--verm);font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.shake-card h2{font-family:"DM Serif Display",Georgia,serif;font-size:42px;line-height:1.05;margin:12px 0;color:var(--esp)}
+.shake-card p{font-size:18px;line-height:1.45}
+.shake-card .go{display:inline-block;background:var(--verm);color:var(--cream);font-weight:900;font-size:20px;padding:16px 26px;border-radius:999px;text-decoration:none;border:3px solid var(--esp)}
+.shake-card .x{display:block;margin:18px auto 0;background:none;border:none;color:var(--esp);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+@media(min-width:641px){#shakeBox{display:none!important}}
+</style>
+<div id="shakeBox" role="dialog" aria-modal="true" aria-label="Shake surprise"><div class="shake-card"><div class="k">You shook it loose</div><h2>DO YOU WANT THESE HANDS OR WHAT?</h2><p>Sixty minutes to put it all down. Ninety if you really carrying it.</p><a class="go" href="#book" id="shakeGo">BOOK THESE HANDS</a><button class="x" id="shakeX" type="button">Not yet</button></div></div>
+<script>
+(function(){var btn=document.getElementById('shakeBtn'),note=document.getElementById('shakeNote'),box=document.getElementById('shakeBox');if(!btn)return;var armed=false,last=0,count=0,t0=0;
+function open(){box.classList.add('open')}
+document.getElementById('shakeX').onclick=function(){box.classList.remove('open')};
+document.getElementById('shakeGo').onclick=function(){box.classList.remove('open')};
+function onMotion(e){if(!armed)return;count++;var a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;var f=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(Date.now()-t0<400){last=f;return}if(count%10===0)note.textContent='Armed. Motion coming in: '+count+' \u00b7 now shake side to side.';if(f>32||Math.abs(f-last)>14){armed=false;open()}last=f}
+btn.onclick=function(){armed=true;count=0;t0=Date.now();btn.textContent='Now Shake It';note.textContent='Armed. Shake side to side.';
+if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(function(r){if(r!=='granted'){note.textContent='Motion blocked. Tap BOOK below instead.'}}).catch(function(){})}
+window.addEventListener('devicemotion',onMotion);
+setTimeout(function(){if(armed&&count===0)note.textContent='No motion coming in. Open in Safari, tap Shake, hit Allow.'},4000);};
+})();
+</script>
 </body>
 </html>
